@@ -1,0 +1,153 @@
+*******************************************************************************
+* HW 03: Locality
+* CS 40 Fall 2025
+* README
+******************************************************************************/
+Authors:
+---------------
+ponta02
+cngyu01
+
+
+Acknowledgments:
+---------------
+
+Thanks to the cs40 course website that gave us the correct version of the 
+UArray2 that we used for our implementation 
+
+
+Identifies what has been correctly implemented and what has not:
+-----------------------------------------------------------------
+Everything has been correctly implemented including the extra credit options.
+
+
+
+Architecture of your solutions:
+--------------------------------
+uarray2_b:
+       Our uarray2b.h holds the implementation for a blocked 2D array.
+       The blocked 2D array is made up of a single UArray2 (representing the
+       whole table) which holds multiple UArray's (representing each cell in
+       the block). The blocked implementation improves the locality and
+       cache performance during mapping functions. The uarray2b holds
+       functions such as creating a new blocked UArray, accessing elements
+       such as the height, width, size, and blocksize. The .c defines a struct
+       of function pointers which allows us to use the same interface for both
+       plain and blocked arrays.
+  
+ppmtrans:
+       Our ppmtrans.c holds the implementation for various rotate and flip
+       functions such as rotate 0, 90, 180, flip horizontal, vertical, etc. 
+       These functions can be used on both plain and blocked arrays. These 
+       functions rotate / flip images by changing the index of each pixel using
+       a specific formulas. 
+
+
+Part E:
+--------------------------------
+
+Computer Name and Model: MacBook Air M2 2022
+CPU Type: INTEL(R) XEON(R) SILVER 4510
+Clock Rate: 2399.999 MHz
+
+ROW-MAJOR-MAPPING:
+| Rotation | Image Size    | CPU Time (ns) | Time/Pixel (ns)  | Instr/Pixel |
+|----------|---------------|---------------|------------------|-------------|
+| 0°       | 49,939,200    | 0             | 0                | 0           |
+| 90°      | 49,939,200    | 2443139606    | 48.92            | 48.92       |
+| 180°     | 49,939,200    | 1204053284    | 24.11            | 24.11       |
+
+COL-MAJOR-MAPPING:
+| Rotation | Image Size    | CPU Time (ns) | Time/Pixel (ns)  | Instr/Pixel |
+|----------|---------------|---------------|------------------|-------------|
+| 0°       | 49,939,200    | 0             | 0                | 0           |
+| 90°      | 49,939,200    | 2883095338    | 57.73            | 57.73       |
+| 180°     | 49,939,200    | 3955255285    | 79.20            | 79.20       |
+
+BLOCK-MAJOR-MAPPING
+| Rotation | Image Size    | CPU Time (ns) | Time/Pixel (ns) | Instr/Pixel |
+|----------|---------------|---------------|------------------|-------------|
+| 0°       | 49,939,200    | 0             | 0                | 0           |
+| 90°      | 49,939,200    | 1995360911    | 39.96            | 39.96       |
+| 180°     | 49,939,200    | 1915134329    | 38.35            | 38.35       |
+
+Pattern Disscussion:
+
+We see that when using Col-Major-Mapping, the rotations take the longest amount
+of total CPU time, time per input pixel, and instructions per input pixel 
+rotated. This is due to Col-Major-Mapping having poor spatial locality when 
+mapping over a ppm image. When we access an index using column major mapping, 
+we store a block of memory in the cache, but the next index we read most likely
+will not be in the same area in memory (because we jump from different areas in
+memory). This explains why we have so many read misses using col-major mapping.
+
+We also noticed that Block-Major-Mapping and Row-Major-Mapping had some of the 
+best efficiency for both rotations. We predict that this is because both row 
+major and blocking major have similar mapping methods in our under-the-hood 
+implementation. The way we access the UArray2 in row major and block major is 
+essentially the same process as iterating through a contiguous 1D-Uarray, 
+ensuring many read hits. When the first cache miss happens, we read a block 
+from memory and store it in the cache. Since the next indices are in the same 
+block, the next read will be a cache hit because we already have the block of 
+memory stored in the cache. This explains why row major and block major would 
+have the most similar and best efficiency when performing rotations.
+
+The most interesting piece of data was that rotating by 180 degrees was much 
+faster than rotating by 90 degrees in our row-major-mapping. This can be 
+explained by 90 degree rotation using col-major-mapping to write to the newly 
+rotated UArray. This causes the rotation to be much slower as col-major-mapping
+is very inefficient and leads to many cache misses when writing. 180 degree 
+rotation on the other hand writes using row-major-mapping which leads to more 
+cache hits when writing, explaining why it is much faster than the 90 degree 
+rotation.
+
+Total hours spent:
+------------------
+45 hours total.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
